@@ -13,6 +13,17 @@ app.use(express.json());
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = 'mongodb+srv://jhasushant06_db_user:QQI389nRvo0QHI67@cluster0.dp8nucx.mongodb.net/stock_trading';
 
+// Database status middleware
+const checkDbConnection = (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ 
+      error: 'Database not connected', 
+      message: 'The server is currently unable to handle database requests. Please check MongoDB Atlas IP whitelisting.' 
+    });
+  }
+  next();
+};
+
 // Initialize Market Stocks
 const marketStocks = [
   new Stock('RELIANCE', 'Reliance Industries', 2500),
@@ -35,34 +46,44 @@ setInterval(() => {
 }, 5000);
 
 // Connect to MongoDB
-mongoose.connect(MONGODB_URI)
+mongoose.set('bufferCommands', false);
+mongoose.connect(MONGODB_URI, {
+  serverSelectionTimeoutMS: 5000,
+})
   .then(async () => {
     console.log('Connected to MongoDB');
-    // Ensure default user exists
-    let user = await User.findOne({ name: 'Default User' });
-    if (!user) {
-      await User.create({ name: 'Default User', walletBalance: 100000, holdings: [] });
-      console.log('Default user created');
+    try {
+      // Ensure default user exists
+      let user = await User.findOne({ name: 'Default User' });
+      if (!user) {
+        user = await User.create({ name: 'Default User', walletBalance: 100000, holdings: [] });
+        console.log('Default user created');
+      }
+    } catch (dbErr) {
+      console.error('Error during initial DB setup:', dbErr.message);
     }
   })
-  .catch(err => console.error('MongoDB connection error:', err));
+  .catch(err => {
+    console.error('MongoDB connection error:', err.message);
+    console.log('Server will continue running, but DB-dependent features might fail.');
+  });
 
 // API Routes
 app.get('/api/stocks', (req, res) => {
   res.json(marketStocks);
 });
 
-app.get('/api/portfolio', async (req, res) => {
+app.get('/api/portfolio', checkDbConnection, async (req, res) => {
   const user = await User.findOne({ name: 'Default User' });
   res.json(user);
 });
 
-app.get('/api/transactions', async (req, res) => {
+app.get('/api/transactions', checkDbConnection, async (req, res) => {
   const transactions = await Transaction.find().sort({ date: -1 }).limit(50);
   res.json(transactions);
 });
 
-app.post('/api/add-funds', async (req, res) => {
+app.post('/api/add-funds', checkDbConnection, async (req, res) => {
   const { amount } = req.body;
   if (!amount || amount <= 0) return res.status(400).json({ error: 'Invalid amount' });
 
