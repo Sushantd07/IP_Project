@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --color-healthcare-blue: #003366;
+  --color-healthcare-teal: #2eb8b8;
+  --color-healthcare-bg: #f8fafc;
+  --color-healthcare-card: #ffffff;
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  --animate-fadeIn: fadeIn 0.5s ease-out;
+  --animate-slideUp: slideUp 0.4s ease-out;
+}
+
+:root {
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-healthcare-blue text-white px-6 py-2.5 rounded-lg hover:opacity-90 transition-all shadow-sm font-medium;
+  }
+  .btn-secondary {
+    @apply border-2 border-healthcare-blue text-healthcare-blue px-6 py-2.5 rounded-lg hover:bg-healthcare-blue hover:text-white transition-all font-medium;
+  }
+  .card {
+    @apply bg-white rounded-xl shadow-sm border border-slate-100 p-6;
+  }
+  .healthcare-teal-text {
+    @apply text-healthcare-teal;
+  }
+}
