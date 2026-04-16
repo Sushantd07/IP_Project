@@ -85,7 +85,7 @@ function App() {
     return (
       <div className="h-screen w-full flex flex-col items-center justify-center bg-healthcare-bg">
         <div className="w-16 h-16 border-4 border-healthcare-blue/20 border-t-healthcare-blue rounded-full animate-spin"></div>
-        <p className="mt-4 text-healthcare-blue font-semibold animate-pulse">Initializing ICARE Ecosystem...</p>
+        <p className="mt-4 text-healthcare-blue font-semibold animate-pulse">Initializing Capitally...</p>
       </div>
     );
   }

@@ -48,7 +48,7 @@ const WalletView = ({ balance, onAddFunds }) => {
         <div className="card flex flex-col justify-between">
           <div>
             <h4 className="text-xl font-bold text-healthcare-blue mb-2">Deposit Capital</h4>
-            <p className="text-slate-500 text-sm mb-6">Increase your trading power instantly. No hidden fees for ICARE members.</p>
+            <p className="text-slate-500 text-sm mb-6">Increase your trading power instantly. No hidden fees for Capitally members.</p>
             
             <div className="space-y-4">
               <div className="relative">

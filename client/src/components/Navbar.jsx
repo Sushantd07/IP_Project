@@ -15,7 +15,7 @@ const Navbar = ({ activeTab, setActiveTab }) => {
         <div className="bg-white p-1.5 rounded-lg shadow-inner">
           <Briefcase className="text-healthcare-blue h-6 w-6" />
         </div>
-        <span className="font-bold text-xl tracking-tight">ICARE Invest</span>
+        <span className="font-bold text-xl tracking-tight">Capitally</span>
       </div>
 
       <div className="hidden md:flex space-x-8">
