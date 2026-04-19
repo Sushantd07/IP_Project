@@ -1,131 +1,101 @@
 import React, { useState } from 'react';
-import { Search, ArrowUpDown, TrendingUp, TrendingDown, Info } from 'lucide-react';
+import { 
+  TrendingUp, TrendingDown, DollarSign, Search, Filter, 
+  ArrowUpRight, ArrowDownRight, Zap, Info, ShieldCheck,
+  ChevronRight, BarChart2, BadgeDollarSign
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const Market = ({ stocks, onTrade }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortBy, setSortBy] = useState('name');
-  const [sortOrder, setSortOrder] = useState('asc');
 
-  const filteredStocks = stocks
-    .filter(s => s.name.toLowerCase().includes(searchTerm.toLowerCase()) || s.symbol.toLowerCase().includes(searchTerm.toLowerCase()))
-    .sort((a, b) => {
-      let valA = a[sortBy];
-      let valB = b[sortBy];
-      if (typeof valA === 'string') {
-        valA = valA.toLowerCase();
-        valB = valB.toLowerCase();
-      }
-      if (sortOrder === 'asc') return valA > valB ? 1 : -1;
-      return valA < valB ? 1 : -1;
-    });
-
-  const toggleSort = (field) => {
-    if (sortBy === field) {
-      setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    } else {
-      setSortBy(field);
-      setSortOrder('asc');
-    }
-  };
+  const filteredStocks = stocks.filter(stock => 
+    stock.symbol.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    stock.name.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
-    <div className="space-y-6 animate-fadeIn">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <h2 className="text-2xl font-bold text-healthcare-blue">Market Overview</h2>
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-          <input
-            type="text"
-            placeholder="Search stocks..."
+    <div className="main-container animate-fade-in">
+      <div className="flex flex-col md:flex-row justify-between items-end gap-6 mb-10">
+        <div>
+          <h1 className="section-title">Market Assets</h1>
+          <p className="section-subtitle">Real-time quotes for top-performing institutional assets</p>
+        </div>
+        
+        <div className="w-full md:w-96 relative group">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-[#94a3b8] group-focus-within:text-[#00D09C] transition-colors" size={18} />
+          <input 
+            type="text" 
+            placeholder="Search by name or symbol..." 
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 pr-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-healthcare-blue/20 w-full md:w-64"
+            className="w-full pro-input pl-12 pr-4 h-12 text-sm"
           />
         </div>
       </div>
 
-      <div className="card overflow-hidden !p-0">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-slate-50 border-b border-slate-100">
-              <tr>
-                <th 
-                  className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:text-healthcare-blue"
-                  onClick={() => toggleSort('name')}
-                >
-                  <div className="flex items-center space-x-1">
-                    <span>Company</span>
-                    <ArrowUpDown size={14} />
+      <div className="pro-card overflow-hidden table-shell">
+        <table className="w-full text-left border-collapse">
+          <thead>
+            <tr className="bg-[#fcfdfe] border-b border-[#ececec]">
+              <th className="px-8 py-5 text-[11px] font-bold text-[#7c7c7c] uppercase tracking-widest">Instrument</th>
+              <th className="px-8 py-5 text-[11px] font-bold text-[#7c7c7c] uppercase tracking-widest text-right">Price</th>
+              <th className="px-8 py-5 text-[11px] font-bold text-[#7c7c7c] uppercase tracking-widest text-right">Change</th>
+              <th className="px-8 py-5 text-[11px] font-bold text-[#7c7c7c] uppercase tracking-widest text-center">Operation</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#f0f0f0]">
+            {filteredStocks.map((stock) => (
+              <tr key={stock.symbol} className="hover:bg-[#fcfdfe] transition-all group">
+                <td className="px-8 py-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#f6f9fe] group-hover:bg-[#00D09C]/10 flex items-center justify-center font-bold text-sm text-[#00D09C] transition-colors border border-transparent group-hover:border-[#00D09C]/20">
+                      {stock.symbol[0]}
+                    </div>
+                    <div>
+                      <p className="text-sm font-bold text-[#1c1c1c] mb-0.5">{stock.name}</p>
+                      <p className="text-[10px] font-bold text-[#94a3b8] tracking-widest uppercase">{stock.symbol}</p>
+                    </div>
                   </div>
-                </th>
-                <th 
-                  className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider cursor-pointer hover:text-healthcare-blue"
-                  onClick={() => toggleSort('currentPrice')}
-                >
-                  <div className="flex items-center space-x-1">
-                    <span>Price</span>
-                    <ArrowUpDown size={14} />
+                </td>
+                <td className="px-8 py-6 text-right">
+                  <p className="text-sm font-bold text-[#1c1c1c]">₹{stock.currentPrice.toLocaleString()}</p>
+                </td>
+                <td className="px-8 py-6 text-right">
+                  <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${
+                    stock.change >= 0 ? 'bg-[#00D09C]/10 text-[#00D09C]' : 'bg-red-50 text-red-500'
+                  }`}>
+                    {stock.change >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+                    {Math.abs(stock.change)}%
                   </div>
-                </th>
-                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  24h Change
-                </th>
-                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider text-right">
-                  Action
-                </th>
+                </td>
+                <td className="px-8 py-6">
+                  <div className="flex justify-center gap-2.5">
+                    <button 
+                      onClick={() => onTrade('BUY', stock)}
+                      className="min-w-22 px-4 py-2.5 rounded-xl bg-[#00D09C] text-white text-[11px] font-extrabold uppercase tracking-[0.12em] hover:bg-[#00b386] transition-all shadow-sm active:scale-95"
+                    >
+                      Buy
+                    </button>
+                    <button 
+                      onClick={() => onTrade('SELL', stock)}
+                      className="min-w-22 px-4 py-2.5 rounded-xl border border-[#dde3eb] text-[#6b7280] text-[11px] font-extrabold uppercase tracking-[0.12em] hover:border-red-500 hover:text-red-500 transition-all active:scale-95"
+                    >
+                      Sell
+                    </button>
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredStocks.map((stock) => {
-                const prevPrice = stock.history[stock.history.length - 2] || stock.currentPrice;
-                const change = stock.currentPrice - prevPrice;
-                const percent = ((change / prevPrice) * 100).toFixed(2);
-                
-                return (
-                  <tr key={stock.symbol} className="hover:bg-slate-50 transition-colors">
-                    <td className="px-6 py-4">
-                      <div>
-                        <p className="font-bold text-healthcare-blue">{stock.name}</p>
-                        <p className="text-xs text-slate-500">{stock.symbol}</p>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-slate-700">
-                      ₹{stock.currentPrice.toLocaleString()}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${change >= 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {change >= 0 ? <TrendingUp size={12} className="mr-1" /> : <TrendingDown size={12} className="mr-1" />}
-                        {change >= 0 ? '+' : ''}{percent}%
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <div className="flex justify-end space-x-2">
-                        <button 
-                          onClick={() => onTrade('BUY', stock)}
-                          className="bg-healthcare-blue text-white px-4 py-1.5 rounded-md text-sm font-semibold hover:bg-opacity-90 transition-all shadow-sm"
-                        >
-                          Buy
-                        </button>
-                        <button 
-                          onClick={() => onTrade('SELL', stock)}
-                          className="border border-healthcare-blue text-healthcare-blue px-4 py-1.5 rounded-md text-sm font-semibold hover:bg-healthcare-blue hover:text-white transition-all shadow-sm"
-                        >
-                          Sell
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-          {filteredStocks.length === 0 && (
-            <div className="py-12 text-center text-slate-400">
-              <Info className="mx-auto mb-2 opacity-20" size={48} />
-              <p>No stocks found matching your search</p>
-            </div>
-          )}
-        </div>
+            ))}
+          </tbody>
+        </table>
+        
+        {filteredStocks.length === 0 && (
+          <div className="py-24 text-center">
+            <Search size={40} className="mx-auto text-[#ececec] mb-4" />
+            <p className="text-sm font-bold text-[#94a3b8] uppercase tracking-widest">No matching instruments</p>
+          </div>
+        )}
       </div>
     </div>
   );

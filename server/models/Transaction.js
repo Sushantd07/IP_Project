@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 
 const transactionSchema = new mongoose.Schema({
-  type: { type: String, enum: ['BUY', 'SELL', 'ADD_FUNDS'], required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  type: { type: String, enum: ['BUY', 'SELL', 'ADD_FUNDS', 'WITHDRAW'], required: true },
   symbol: { type: String },
   quantity: { type: Number },
   price: { type: Number },
